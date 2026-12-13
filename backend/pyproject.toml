@@ -1,0 +1,8 @@
+[project]
+name = "meridian-terminal-backend"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[tool.pyrefly]
+python-interpreter-path = ".venv/Scripts/python.exe"
+search-path = [".", ".venv/Lib/site-packages"]
