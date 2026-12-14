@@ -25,6 +25,100 @@ def global_market_overview(timezone: str = Query(default="UTC"), db: Session = D
     }
 
 
+@router.get("/pulse")
+def global_market_pulse(db: Session = Depends(get_db)):
+    """Deterministic Market Pulse, Breadth, Sector/Asset-Class summary, and Top Movers from stored MarketData."""
+    rows = (
+        db.query(Instrument, MarketData, AssetClass)
+        .join(MarketData, MarketData.instrument_id == Instrument.id)
+        .join(AssetClass, AssetClass.id == Instrument.asset_class_id)
+        .filter(Instrument.is_active.is_(True), MarketData.price.isnot(None), MarketData.change_pct.isnot(None))
+        .all()
+    )
+
+    advancing = 0
+    declining = 0
+    unchanged = 0
+    movers: list[dict] = []
+    by_asset_class: dict[str, list[float]] = {}
+    by_sector: dict[str, list[float]] = {}
+
+    for inst, md, ac in rows:
+        chg = float(md.change_pct or 0.0)
+        if chg > 0.05:
+            advancing += 1
+        elif chg < -0.05:
+            declining += 1
+        else:
+            unchanged += 1
+
+        by_asset_class.setdefault(ac.code, []).append(chg)
+        if inst.sector:
+            by_sector.setdefault(inst.sector, []).append(chg)
+
+        movers.append({
+            "symbol": inst.symbol,
+            "name": inst.name,
+            "asset_class": ac.code,
+            "currency": inst.quote_currency,
+            "price": md.price,
+            "change_pct": round(chg, 2),
+            "data_source": md.data_source,
+            "fetched_at": md.fetched_at.isoformat() if md.fetched_at else None,
+        })
+
+    total = len(movers)
+    ad_ratio = round(advancing / declining, 2) if declining > 0 else (float(advancing) if advancing > 0 else None)
+    avg_chg = round(sum(m["change_pct"] for m in movers) / total, 2) if total > 0 else None
+    high_vol_count = sum(1 for m in movers if abs(m["change_pct"]) >= 3.0)
+
+    if total < 3:
+        condition = "Insufficient data"
+        explanation = "Fewer than 3 instruments have current market quotes in the database."
+    elif high_vol_count / total >= 0.4:
+        condition = "Volatile"
+        explanation = f"{high_vol_count} of {total} tracked investments moved 3% or more."
+    elif advancing / total >= 0.65 and (avg_chg or 0) >= 0.5:
+        condition = "Strong"
+        explanation = f"{advancing} of {total} tracked investments are advancing (avg {avg_chg:+.2f}%)."
+    elif advancing > declining and (avg_chg or 0) > 0:
+        condition = "Positive"
+        explanation = f"More investments are rising ({advancing}) than falling ({declining})."
+    elif declining / total >= 0.65 and (avg_chg or 0) <= -0.5:
+        condition = "Weak"
+        explanation = f"{declining} of {total} tracked investments are declining (avg {avg_chg:+.2f}%)."
+    else:
+        condition = "Mixed"
+        explanation = f"Market breadth is balanced ({advancing} rising, {declining} falling, {unchanged} flat)."
+
+    sorted_desc = sorted(movers, key=lambda x: x["change_pct"], reverse=True)
+    top_gainers = [m for m in sorted_desc if m["change_pct"] > 0][:5]
+    top_losers = [m for m in reversed(sorted_desc) if m["change_pct"] < 0][:5]
+
+    return {
+        "rule_version": "pulse_v1.0",
+        "calculated_at": datetime.now(timezone.utc).isoformat(),
+        "condition": condition,
+        "explanation": explanation,
+        "breadth": {
+            "total_with_quotes": total,
+            "advancing": advancing,
+            "declining": declining,
+            "unchanged": unchanged,
+            "advance_decline_ratio": ad_ratio,
+            "avg_change_pct": avg_chg,
+        },
+        "asset_class_performance": {
+            k: round(sum(v) / len(v), 2) for k, v in by_asset_class.items() if v
+        },
+        "sector_performance": {
+            k: round(sum(v) / len(v), 2) for k, v in sorted(by_sector.items(), key=lambda kv: sum(kv[1]) / len(kv[1]), reverse=True)[:8]
+        },
+        "top_gainers": top_gainers,
+        "top_losers": top_losers,
+    }
+
+
 @router.get("/asset-classes")
 def list_asset_classes(db: Session = Depends(get_db)):
     rows = db.query(AssetClass).order_by(AssetClass.id).all()

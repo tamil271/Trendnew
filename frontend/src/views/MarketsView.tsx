@@ -49,6 +49,13 @@ export function MarketsView({ mode, assetClass, title }: GlobalMarketsProps) {
     refetchInterval: () => getRefreshIntervalMs("news"),
   });
 
+  const pulseQ = useQuery({
+    queryKey: ["markets-pulse"],
+    queryFn: () => apiFetch("/markets/pulse"),
+    enabled: mode === "overview",
+    refetchInterval: () => getRefreshIntervalMs("indices"),
+  });
+
   // Asset Master Catalogue Query
   const instrumentsQ = useQuery({
     queryKey: ["instruments", assetClass, search, country, exchange, offset],
@@ -203,6 +210,77 @@ export function MarketsView({ mode, assetClass, title }: GlobalMarketsProps) {
             </tbody>
           </table>
         </div>
+
+        {/* Market Pulse, Breadth & Movers */}
+        {pulseQ.data && (
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 text-xs">
+            <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold">Market Pulse & Breadth</h2>
+                <span className="rounded bg-sky-600/20 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+                  {pulseQ.data.condition}
+                </span>
+              </div>
+              <p className="text-slate-300">{pulseQ.data.explanation}</p>
+              <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
+                <div className="rounded bg-slate-950/70 p-2">
+                  <div className="text-[10px] text-slate-400">Rising</div>
+                  <div className="text-emerald-400 font-semibold">{pulseQ.data.breadth?.advancing ?? 0}</div>
+                </div>
+                <div className="rounded bg-slate-950/70 p-2">
+                  <div className="text-[10px] text-slate-400">Falling</div>
+                  <div className="text-rose-400 font-semibold">{pulseQ.data.breadth?.declining ?? 0}</div>
+                </div>
+                <div className="rounded bg-slate-950/70 p-2">
+                  <div className="text-[10px] text-slate-400">Flat</div>
+                  <div className="text-slate-300 font-semibold">{pulseQ.data.breadth?.unchanged ?? 0}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+              <h2 className="text-sm font-semibold text-emerald-400">Top Gainers</h2>
+              {(pulseQ.data.top_gainers || []).length === 0 ? (
+                <p className="text-slate-500">No positive movers recorded yet.</p>
+              ) : (
+                (pulseQ.data.top_gainers || []).map((m: any) => (
+                  <button
+                    key={m.symbol}
+                    onClick={() => {
+                      setSelectedSymbol(m.symbol);
+                      setActiveNav("asset_intelligence");
+                    }}
+                    className="flex w-full items-center justify-between rounded px-2 py-1 hover:bg-slate-800/70 text-left"
+                  >
+                    <span className="font-mono font-semibold text-slate-200">{m.symbol}</span>
+                    <span className="font-mono text-emerald-400">+{m.change_pct}%</span>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+              <h2 className="text-sm font-semibold text-rose-400">Top Losers</h2>
+              {(pulseQ.data.top_losers || []).length === 0 ? (
+                <p className="text-slate-500">No negative movers recorded yet.</p>
+              ) : (
+                (pulseQ.data.top_losers || []).map((m: any) => (
+                  <button
+                    key={m.symbol}
+                    onClick={() => {
+                      setSelectedSymbol(m.symbol);
+                      setActiveNav("asset_intelligence");
+                    }}
+                    className="flex w-full items-center justify-between rounded px-2 py-1 hover:bg-slate-800/70 text-left"
+                  >
+                    <span className="font-mono font-semibold text-slate-200">{m.symbol}</span>
+                    <span className="font-mono text-rose-400">{m.change_pct}%</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Parallel Macro News Widget */}
         <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-2">

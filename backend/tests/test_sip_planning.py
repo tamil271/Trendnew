@@ -80,18 +80,41 @@ def test_xirr_cagr_and_rolling_returns():
     assert resp.json()["available"] is True
 
 
-def test_risk_assessment_emergency_guardrail():
+def test_zero_return_sip_calculation():
     resp = client.post(
-        "/api/v1/sip-planning/risk-assessment/preview",
+        "/api/v1/sip-planning/calculate",
         json={
-            "horizon_years": 15,
-            "risk_tolerance_score": 10,
-            "income_stability": "stable",
-            "emergency_fund_months": 1.0,
-            "liquidity_need": "low",
-            "investment_experience": "advanced",
+            "monthly_sip": 500,
+            "lumpsum": 1000,
+            "horizon_years": 2,
+            "annual_return_pct": 0.0,
+            "annual_step_up_pct": 0.0,
+            "inflation_rate_pct": 0.0,
+            "expense_ratio_pct": 0.0,
+            "transaction_cost_pct": 0.0,
+            "contribution_timing": "end",
+            "currency": "USD",
         },
     )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["summary"]["total_invested"] == 13000.0
+    assert data["summary"]["projected_value"] == 13000.0
+
+
+def test_risk_assessment_emergency_guardrail():
+    with TestClient(app) as c:
+        resp = c.post(
+            "/api/v1/sip-planning/risk-assessment/preview",
+            json={
+                "horizon_years": 15,
+                "risk_tolerance_score": 10,
+                "income_stability": "stable",
+                "emergency_fund_months": 1.0,
+                "liquidity_need": "low",
+                "investment_experience": "advanced",
+            },
+        )
     assert resp.status_code == 200
     data = resp.json()
     assert data["recommended_allocation"].get("crypto", 0.0) == 0.0
