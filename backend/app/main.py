@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
-from app.api import ai_research, analysis, asset_intelligence, auth, decisions, markets, monitoring, workspace
+from app.api import ai_research, analysis, asset_intelligence, auth, decisions, faq, markets, monitoring, sip_planning, workspace
 from app.core.config import get_settings
 from app.core.database import Base, SessionLocal, engine
 from app.services.discovery_scheduler import discovery_background_loop
@@ -97,3 +97,5 @@ app.include_router(ai_research.router, prefix="/api/v1")
 app.include_router(analysis.router, prefix="/api/v1")
 app.include_router(monitoring.router, prefix="/api/v1")
 app.include_router(workspace.router, prefix="/api/v1")
+app.include_router(faq.router, prefix="/api/v1")
+app.include_router(sip_planning.router, prefix="/api/v1")

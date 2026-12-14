@@ -6,6 +6,7 @@ export type NavKey =
   | "asset_intelligence"
   | "compare"
   | "wizard"
+  | "sip_planner"
   | "global_markets"
   | "equities"
   | "etfs"

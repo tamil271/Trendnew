@@ -238,8 +238,8 @@ export function MarketsView({ mode, assetClass, title }: GlobalMarketsProps) {
         <div>
           <h1 className="text-xl font-semibold">{title}</h1>
           <p className="text-xs text-slate-400">
-            Dynamic Asset Master ({total} records) · Auto-fetching visible quotes in background{" "}
-            {batchQuotesQ.isFetching ? "(Updating...)" : batchQuotesQ.data?.fetched_at ? `(Last refresh: ${new Date(batchQuotesQ.data.fetched_at).toLocaleTimeString()})` : ""}
+            Verified Global Catalogue ({total} investments) · Live prices update automatically{" "}
+            {batchQuotesQ.isFetching ? "(Updating...)" : batchQuotesQ.data?.fetched_at ? `(Last updated: ${new Date(batchQuotesQ.data.fetched_at).toLocaleTimeString()})` : ""}
           </p>
         </div>
         <button
@@ -247,7 +247,7 @@ export function MarketsView({ mode, assetClass, title }: GlobalMarketsProps) {
           disabled={syncing}
           className="rounded bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-500 disabled:opacity-50"
         >
-          {syncing ? "Syncing..." : search.trim() ? `Discover "${search.trim()}"` : "Sync Live Assets"}
+          {syncing ? "Updating..." : search.trim() ? `Find "${search.trim()}"` : "Refresh Live Prices"}
         </button>
       </div>
 
@@ -307,7 +307,7 @@ export function MarketsView({ mode, assetClass, title }: GlobalMarketsProps) {
                 <th className="px-4 py-3">Exchange</th>
                 <th className="px-4 py-3">Price</th>
                 <th className="px-4 py-3">24h / Day Chg</th>
-                <th className="px-4 py-3">Freshness & Source</th>
+                <th className="px-4 py-3">Last Updated & Source</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -369,7 +369,7 @@ export function MarketsView({ mode, assetClass, title }: GlobalMarketsProps) {
                         }}
                         className="rounded bg-sky-600/80 px-2.5 py-1 text-[11px] text-white hover:bg-sky-500"
                       >
-                        Open Intelligence
+                        View Insights
                       </button>
                     </td>
                   </tr>

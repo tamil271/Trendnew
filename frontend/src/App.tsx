@@ -7,6 +7,8 @@ import {
   BookOpen,
   Briefcase,
   Calendar,
+  ChevronDown,
+  ChevronRight,
   Coins,
   Cpu,
   DollarSign,
@@ -24,6 +26,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AuthModal } from "./components/AuthModal";
+import { FaqAssistantWidget } from "./components/FaqAssistantWidget";
 import { SplashScreen } from "./components/SplashScreen";
 import { UniversalSearchModal } from "./components/UniversalSearchModal";
 import { NavKey, useAppStore } from "./store/useAppStore";
@@ -33,6 +36,7 @@ import { AIAnalysisView } from "./views/AIAnalysisView";
 import { AssetIntelligenceView } from "./views/AssetIntelligenceView";
 import { CompareAssetsView } from "./views/CompareAssetsView";
 import { ResearchWizardView } from "./views/ResearchWizardView";
+import { SipPlannerView } from "./views/SipPlannerView";
 import {
   AlertsView,
   BacktestingView,
@@ -46,32 +50,69 @@ import {
   WatchlistsView,
 } from "./views/WorkspaceViews";
 
-const NAV_ITEMS: { key: NavKey; label: string; icon: any }[] = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { key: "asset_intelligence", label: "Asset Intelligence", icon: Cpu },
-  { key: "compare", label: "Compare Assets", icon: BarChart3 },
-  { key: "wizard", label: "Guided Research", icon: BookOpen },
-  { key: "global_markets", label: "Global Markets", icon: Globe },
-  { key: "equities", label: "Stocks", icon: TrendingUp },
-  { key: "etfs", label: "ETFs", icon: Layers },
-  { key: "mutual_funds", label: "Mutual Funds", icon: Layers },
-  { key: "crypto", label: "Crypto", icon: Coins },
-  { key: "forex", label: "Forex", icon: DollarSign },
-  { key: "commodities", label: "Commodities", icon: Activity },
-  { key: "indices", label: "Indices", icon: BarChart3 },
-  { key: "bonds", label: "Bonds", icon: Landmark },
-  { key: "options_futures", label: "Options & Futures", icon: PieChart },
-  { key: "ai_analysis", label: "AI Analysis", icon: Cpu },
-  { key: "screeners", label: "Screeners", icon: Filter },
-  { key: "watchlists", label: "Watchlists", icon: Star },
-  { key: "portfolio", label: "Portfolio", icon: Briefcase },
-  { key: "backtesting", label: "Backtesting", icon: LineChart },
-  { key: "news", label: "Global Financial News", icon: BookOpen },
-  { key: "calendar", label: "Economic & Earnings", icon: Calendar },
-  { key: "alerts", label: "Alerts", icon: Bell },
-  { key: "research", label: "Research & Insights", icon: BookOpen },
-  { key: "learn", label: "Learn", icon: BookOpen },
-  { key: "settings", label: "Settings & Monitoring", icon: Settings },
+type NavGroup = {
+  id: string;
+  title: string;
+  items: { key: NavKey; label: string; icon: any }[];
+};
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    id: "research",
+    title: "Research & Insights",
+    items: [
+      { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { key: "asset_intelligence", label: "Investment Insights", icon: Cpu },
+      { key: "compare", label: "Compare Investments", icon: BarChart3 },
+      { key: "wizard", label: "Guided Research", icon: BookOpen },
+      { key: "ai_analysis", label: "AI Market Analysis", icon: Cpu },
+      { key: "screeners", label: "Investment Finder", icon: Filter },
+    ],
+  },
+  {
+    id: "discover",
+    title: "Discover Markets",
+    items: [
+      { key: "global_markets", label: "Market Overview", icon: Globe },
+      { key: "equities", label: "Stocks", icon: TrendingUp },
+      { key: "etfs", label: "ETFs", icon: Layers },
+      { key: "mutual_funds", label: "Mutual Funds", icon: Layers },
+      { key: "bonds", label: "Bonds", icon: Landmark },
+      { key: "crypto", label: "Crypto", icon: Coins },
+      { key: "forex", label: "Forex", icon: DollarSign },
+      { key: "commodities", label: "Commodities", icon: Activity },
+      { key: "indices", label: "Indices", icon: BarChart3 },
+      { key: "options_futures", label: "Options & Futures", icon: PieChart },
+    ],
+  },
+  {
+    id: "plan",
+    title: "Plan & Simulate",
+    items: [
+      { key: "sip_planner", label: "Smart SIP Planner", icon: TrendingUp },
+      { key: "backtesting", label: "Strategy Backtesting", icon: LineChart },
+    ],
+  },
+  {
+    id: "portfolio",
+    title: "Portfolio & Alerts",
+    items: [
+      { key: "portfolio", label: "My Portfolio", icon: Briefcase },
+      { key: "watchlists", label: "Watchlists", icon: Star },
+      { key: "alerts", label: "Price Alerts", icon: Bell },
+    ],
+  },
+  {
+    id: "intel",
+    title: "News, Learn & System",
+    items: [
+      { key: "news", label: "Financial News", icon: BookOpen },
+      { key: "calendar", label: "Economic & Earnings", icon: Calendar },
+      { key: "research", label: "Research Notes", icon: BookOpen },
+      { key: "learn", label: "Learning Center", icon: BookOpen },
+      { key: "settings", label: "Settings & Data Status", icon: Settings },
+    ],
+  },
 ];
 
 export default function App() {
@@ -79,7 +120,11 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const handleSplashComplete = useCallback(() => setShowSplash(false), []);
+
+  const toggleGroup = (id: string) =>
+    setCollapsedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -116,6 +161,8 @@ export default function App() {
         return <CompareAssetsView />;
       case "wizard":
         return <ResearchWizardView onRequireAuth={() => setAuthOpen(true)} />;
+      case "sip_planner":
+        return <SipPlannerView />;
       case "global_markets":
         return <MarketsView mode="overview" />;
       case "equities":
@@ -177,25 +224,46 @@ export default function App() {
       >
         <div className="flex h-14 items-center justify-between border-b border-slate-800 px-4">
           <div className="flex items-center gap-2.5">
-            <img src="/logo.jpg" alt="TrendNew logo" className="h-7 w-7 rounded-md object-cover" />
+            <img src="/logo.jpg" alt="TrendNew logo" className="h-7 w-7 rounded-md bg-white object-contain p-0.5" />
             <div className="font-mono text-sm font-bold tracking-tight text-sky-400">TRENDNEW</div>
           </div>
         </div>
-        <nav className="h-[calc(100vh-3.5rem)] overflow-y-auto p-2 space-y-0.5">
-          {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              onClick={() => setActiveNav(key)}
-              className={`flex w-full items-center gap-2.5 rounded px-3 py-1.5 text-xs font-medium transition ${
-                activeNav === key
-                  ? "bg-sky-600/20 text-sky-300 border border-sky-500/30"
-                  : "text-slate-400 hover:bg-slate-800/70 hover:text-slate-100"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" />
-              <span>{label}</span>
-            </button>
-          ))}
+        <nav className="h-[calc(100vh-3.5rem)] overflow-y-auto p-2 space-y-3">
+          {NAV_GROUPS.map((group) => {
+            const hasActive = group.items.some((item) => item.key === activeNav);
+            const isCollapsed = Boolean(collapsedGroups[group.id]) && !hasActive;
+            return (
+              <div key={group.id} className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  className="flex w-full items-center justify-between px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300"
+                >
+                  <span>{group.title}</span>
+                  {isCollapsed ? (
+                    <ChevronRight className="h-3 w-3" />
+                  ) : (
+                    <ChevronDown className="h-3 w-3" />
+                  )}
+                </button>
+                {!isCollapsed &&
+                  group.items.map(({ key, label, icon: Icon }) => (
+                    <button
+                      key={key}
+                      onClick={() => setActiveNav(key)}
+                      className={`flex w-full items-center gap-2.5 rounded px-3 py-1.5 text-xs font-medium transition ${
+                        activeNav === key
+                          ? "bg-sky-600/20 text-sky-300 border border-sky-500/30"
+                          : "text-slate-400 hover:bg-slate-800/70 hover:text-slate-100"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+              </div>
+            );
+          })}
         </nav>
       </aside>
 
@@ -249,6 +317,7 @@ export default function App() {
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
       <UniversalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <FaqAssistantWidget />
     </div>
   );
 }

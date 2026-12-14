@@ -30,15 +30,15 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
     >
       <div />
 
-      <div className="flex flex-col items-center gap-5 animate-splash-zoom-in">
+      <div className="flex flex-col items-center gap-3 animate-splash-zoom-in">
         <img
           src="/logo.jpg"
-          alt="My Remote logo"
-          className="h-36 w-36 rounded-[28px] object-cover shadow-[0_18px_40px_rgba(10,25,60,0.22)]"
+          alt="TrendNew logo"
+          className="h-52 w-52 object-contain"
         />
-        <h1 className="text-3xl font-bold tracking-tight text-[#0b1b3a]">
-          My Remote
-        </h1>
+        <p className="text-sm font-medium tracking-wide text-[#0b1b3a]/70">
+          Global AI Market Intelligence
+        </p>
       </div>
 
       <div className="flex items-center gap-2 pb-4" aria-hidden="true">

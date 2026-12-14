@@ -239,9 +239,9 @@ export function DashboardView() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">TrendNew Decision Intelligence</h1>
+          <h1 className="text-xl font-semibold">Market & Investment Overview</h1>
           <p className="text-xs text-slate-400">
-            Customizable global market dashboard. Educational & analytical research only.
+            Track global markets, research investments, and plan long-term wealth. Educational & analytical research only.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -293,6 +293,45 @@ export function DashboardView() {
           </div>
         </div>
       )}
+
+      {/* Goal-Oriented Quick Actions */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 text-xs">
+        <button
+          onClick={() => setActiveNav("global_markets")}
+          className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-left hover:border-sky-500/40 hover:bg-slate-800/70"
+        >
+          <div className="font-semibold text-sky-300">Explore Markets</div>
+          <div className="text-[10px] text-slate-400">Stocks, ETFs, Bonds & FX</div>
+        </button>
+        <button
+          onClick={() => setActiveNav("asset_intelligence")}
+          className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-left hover:border-sky-500/40 hover:bg-slate-800/70"
+        >
+          <div className="font-semibold text-sky-300">Investment Insights</div>
+          <div className="text-[10px] text-slate-400">Deep dive on {selectedSymbol}</div>
+        </button>
+        <button
+          onClick={() => setActiveNav("sip_planner")}
+          className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-left hover:border-sky-500/40 hover:bg-slate-800/70"
+        >
+          <div className="font-semibold text-emerald-400">Smart SIP Planner</div>
+          <div className="text-[10px] text-slate-400">SIP, Step-Up & Goal Solver</div>
+        </button>
+        <button
+          onClick={() => setActiveNav("compare")}
+          className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-left hover:border-sky-500/40 hover:bg-slate-800/70"
+        >
+          <div className="font-semibold text-sky-300">Compare Investments</div>
+          <div className="text-[10px] text-slate-400">Side-by-side metrics</div>
+        </button>
+        <button
+          onClick={() => setActiveNav("portfolio")}
+          className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-left hover:border-sky-500/40 hover:bg-slate-800/70 col-span-2 sm:col-span-1"
+        >
+          <div className="font-semibold text-sky-300">My Portfolio</div>
+          <div className="text-[10px] text-slate-400">Holdings, Risk & Stress Test</div>
+        </button>
+      </div>
 
       {dashboardWidgets.filter((w) => w.visible).map((w) => renderWidget(w.id))}
     </div>

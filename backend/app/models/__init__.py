@@ -13,6 +13,18 @@ from app.models.market import (
     TechnicalIndicator,
 )
 from app.models.portfolio import Portfolio, PortfolioHolding, PortfolioTransaction, Watchlist, WatchlistItem
+from app.models.planning import (
+    AIPlanningExplanation,
+    CalculationSnapshot,
+    FinancialGoal,
+    FinancialProfile,
+    InvestmentPlan,
+    PlanAllocation,
+    PlanningAssumption,
+    PortfolioSnapshot,
+    RiskAssessment,
+    SIPSchedule,
+)
 from app.models.research import (
     Alert,
     AlertExecution,
@@ -50,6 +62,16 @@ __all__ = [
     "Portfolio",
     "PortfolioHolding",
     "PortfolioTransaction",
+    "FinancialProfile",
+    "FinancialGoal",
+    "RiskAssessment",
+    "InvestmentPlan",
+    "PlanAllocation",
+    "SIPSchedule",
+    "PortfolioSnapshot",
+    "CalculationSnapshot",
+    "PlanningAssumption",
+    "AIPlanningExplanation",
     "Alert",
     "AlertExecution",
     "Screener",

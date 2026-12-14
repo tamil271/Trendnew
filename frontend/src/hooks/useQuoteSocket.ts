@@ -9,6 +9,7 @@ export function useQuoteSocket(symbol: string) {
     if (!symbol) return;
     let active = true;
     let ws: WebSocket | null = null;
+    let connectTimer: number | null = null;
     let retryTimer: number | null = null;
 
     function connect(attempt = 0) {
@@ -16,12 +17,17 @@ export function useQuoteSocket(symbol: string) {
       setWsStatus("connecting");
       const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
       const url = `${proto}//${window.location.host}/api/v1/markets/ws/quotes/${encodeURIComponent(symbol)}`;
-      ws = new WebSocket(url);
+      const socket = new WebSocket(url);
+      ws = socket;
 
-      ws.onopen = () => {
-        if (active) setWsStatus("connected");
+      socket.onopen = () => {
+        if (!active) {
+          socket.close();
+          return;
+        }
+        setWsStatus("connected");
       };
-      ws.onmessage = (ev) => {
+      socket.onmessage = (ev) => {
         try {
           const msg = JSON.parse(ev.data);
           if (msg.type === "quote" && active) {
@@ -32,10 +38,12 @@ export function useQuoteSocket(symbol: string) {
           // ignore malformed frame
         }
       };
-      ws.onerror = () => {
-        ws?.close();
+      socket.onerror = () => {
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.close();
+        }
       };
-      ws.onclose = () => {
+      socket.onclose = () => {
         if (!active) return;
         setWsStatus("disconnected");
         const delay = Math.min(30000, 2000 * Math.pow(2, attempt));
@@ -43,11 +51,15 @@ export function useQuoteSocket(symbol: string) {
       };
     }
 
-    connect();
+    // Defer slightly so React StrictMode double-mount cancels before opening a throwaway socket
+    connectTimer = window.setTimeout(() => connect(), 60);
     return () => {
       active = false;
+      if (connectTimer) window.clearTimeout(connectTimer);
       if (retryTimer) window.clearTimeout(retryTimer);
-      ws?.close();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.close();
+      }
     };
   }, [symbol]);
 
